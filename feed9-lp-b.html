@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed9 · Perfil que Vende em 15 Dias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:            #080808;
+      --surface:       #111111;
+      --surface2:      #161616;
+      --border:        #1e1e1e;
+      --border2:       #2a2a2a;
+      --green:         #C8F53A;
+      --green-dim:     rgba(200,245,58,0.07);
+      --green-border:  rgba(200,245,58,0.2);
+      --orange:        #FF5C3A;
+      --orange-dim:    rgba(255,92,58,0.07);
+      --orange-border: rgba(255,92,58,0.2);
+      --purple:        #A78BFA;
+      --purple-dim:    rgba(167,139,250,0.08);
+      --purple-border: rgba(167,139,250,0.22);
+      --text:          #F0EDE8;
+      --muted:         #555;
+      --muted2:        #888;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── LAYOUT ─── */
+    .wrap  { max-width: 760px; margin: 0 auto; padding: 0 28px; }
+    .wrap--wide { max-width: 960px; margin: 0 auto; padding: 0 28px; }
+
+    /* ─── TOPBAR ─── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      text-align: center;
+      font-size: 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted2);
+    }
+    .topbar span { color: var(--green); }
+
+    /* ─── DIVIDERS ─── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+    /* ─── EYEBROW ─── */
+    .eyebrow {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--muted); flex-shrink: 0; }
+
+    /* ─── HEADINGS ─── */
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    h1 { font-size: clamp(40px, 6vw, 76px); letter-spacing: -2px; }
+    h2 { font-size: clamp(28px, 4vw, 50px); letter-spacing: -1.5px; }
+    h3 { font-size: clamp(20px, 2.5vw, 28px); letter-spacing: -0.5px; }
+
+    .accent  { color: var(--green); }
+    .orange  { color: var(--orange); }
+
+    /* ─── BODY TEXT ─── */
+    .lede {
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--muted2);
+      line-height: 1.7;
+      max-width: 620px;
+    }
+    .lede strong { color: var(--text); font-weight: 600; }
+
+    /* ─── BULLET LIST — SMART BREVITY STYLE ─── */
+    .sb-list { list-style: none; margin-top: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .sb-list li {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-size: 15px;
+      color: var(--muted2);
+      line-height: 1.55;
+    }
+    .sb-list li .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      margin-top: 7px;
+    }
+    .sb-list li strong { color: var(--text); font-weight: 600; }
+
+    /* ─── CTA BUTTON ─── */
+    .btn {
+      display: inline-block;
+      background: var(--green);
+      color: #080808;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 18px 52px;
+      border-radius: 5px;
+      text-decoration: none;
+      transition: opacity .2s, transform .2s;
+      letter-spacing: 0.2px;
+    }
+    .btn:hover { opacity: .87; transform: translateY(-2px); }
+    .btn--lg { padding: 22px 64px; font-size: 18px; }
+    .btn-note { display: block; margin-top: 12px; font-size: 12px; color: var(--muted); font-style: italic; }
+
+    /* ─── SECTIONS ─── */
+    .section { padding: 88px 0; }
+
+    /* ─── HERO ─── */
+    .hero {
+      padding: 110px 28px 90px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 500px;
+      background: radial-gradient(ellipse, rgba(200,245,58,.055) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .hero-qualifier {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted2);
+      margin-bottom: 28px;
+    }
+    .hero h1 { margin-bottom: 24px; }
+    .hero .lede { margin: 0 auto 48px; text-align: center; }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 52px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 18px 24px;
+      min-width: 130px;
+      text-align: center;
+    }
+    .stat .n {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+    .stat .l { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    /* ─── WHY IT MATTERS BADGE ─── */
+    .why-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--orange);
+      background: var(--orange-dim);
+      border: 1px solid var(--orange-border);
+      border-radius: 4px;
+      padding: 5px 12px;
+      margin-bottom: 20px;
+    }
+
+    /* ─── PROBLEM BLOCK ─── */
+    .problem-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 36px;
+    }
+    @media (max-width: 640px) { .problem-row { grid-template-columns: 1fr; } }
+    .problem-card {
+      background: var(--orange-dim);
+      border: 1px solid var(--orange-border);
+      border-radius: 10px;
+      padding: 22px 20px;
+    }
+    .problem-card .p-icon { font-size: 22px; margin-bottom: 10px; }
+    .problem-card .p-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .problem-card .p-desc { font-size: 12px; color: var(--muted2); line-height: 1.6; }
+
+    /* ─── WHAT CHANGES ─── */
+    .change-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 32px;
+    }
+    @media (max-width: 540px) { .change-grid { grid-template-columns: 1fr; } }
+    .change-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .change-check {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--green-dim);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 11px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .change-text { font-size: 14px; color: var(--text); line-height: 1.5; font-weight: 500; }
+    .change-text small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 3px; }
+
+    /* ─── PROCESS STEPS ─── */
+    .steps { margin-top: 36px; display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex;
+      gap: 22px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+    .step:last-child { border-bottom: none; }
+    .step-n {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--green);
+      opacity: .5;
+      width: 28px;
+      flex-shrink: 0;
+      padding-top: 3px;
+    }
+    .step-content h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 5px;
+    }
+    .step-content p { font-size: 14px; color: var(--muted2); line-height: 1.6; }
+    .step-content p strong { color: var(--text); font-weight: 600; }
+    .step-badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--green);
+      background: var(--green-dim);
+      border: 1px solid var(--green-border);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* ─── TESTIMONIAL ─── */
+    .testi {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 52px;
+      text-align: center;
+      margin-top: 0;
+      position: relative;
+    }
+    @media (max-width: 560px) { .testi { padding: 32px 22px; } }
+    .testi-number {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(72px, 12vw, 120px);
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+      letter-spacing: -4px;
+      margin-bottom: 8px;
+    }
+    .testi-label { font-size: 14px; color: var(--muted2); margin-bottom: 32px; }
+    .testi-quote {
+      font-size: clamp(16px, 2.2vw, 20px);
+      color: var(--text);
+      line-height: 1.65;
+      font-style: italic;
+      max-width: 580px;
+      margin: 0 auto 28px;
+    }
+    .testi-who {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .testi-who .name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .testi-who a {
+      font-size: 12px;
+      color: var(--green);
+      text-decoration: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.5px;
+    }
+    .testi-who a:hover { text-decoration: underline; }
+    .ba-mini {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .ba-pill {
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: left;
+    }
+    .ba-pill.b { background: var(--orange-dim); border: 1px solid var(--orange-border); color: var(--muted2); }
+    .ba-pill.a { background: var(--green-dim);  border: 1px solid var(--green-border);  color: var(--text); }
+    .ba-pill .pl { font-size: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; display: block; }
+    .ba-pill.b .pl { color: var(--orange); }
+    .ba-pill.a .pl { color: var(--green); }
+
+    /* ─── PRICE BLOCK ─── */
+    .price-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 40px;
+    }
+    @media (max-width: 600px) { .price-block { grid-template-columns: 1fr; } }
+    .price-left {
+      padding: 44px 40px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    @media (max-width: 600px) { .price-left { border-right: none; border-bottom: 1px solid var(--border); } }
+    .price-right { padding: 44px 40px; }
+    .price-anchor {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .price-anchor-note { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .price-main {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 72px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+      letter-spacing: -3px;
+    }
+    .price-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .price-split { display: flex; gap: 10px; }
+    .split-box {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+    .split-box .sl { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 4px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; }
+    .split-box .sv { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: #fff; }
+    .deadline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--green-dim);
+      border: 1px solid var(--green-border);
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 600;
+    }
+    .include-list { list-style: none; display: flex; flex-direction: column; }
+    .include-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .include-item:last-child { border-bottom: none; }
+    .inc-check {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--green-dim);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .include-item small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ─── UPGRADES ─── */
+    .upgrades { display: flex; flex-direction: column; gap: 14px; margin-top: 40px; }
+    .upgrade-card {
+      background: var(--surface2);
+      border: 1px dashed var(--border2);
+      border-radius: 12px;
+      padding: 28px 32px;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      position: relative;
+    }
+    @media (max-width: 560px) { .upgrade-card { flex-direction: column; gap: 14px; padding: 22px 20px; } }
+    .upgrade-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+    .upgrade-body { flex: 1; }
+    .upgrade-body h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .upgrade-body p { font-size: 13px; color: var(--muted2); line-height: 1.6; max-width: 480px; }
+    .upgrade-price-tag {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .upgrade-price-tag.orange { color: var(--orange); }
+    .upgrade-price-tag.purple { color: var(--purple); }
+
+    /* ─── GUARANTEE ─── */
+    .guarantee {
+      background: var(--surface);
+      border: 1px solid var(--green-border);
+      border-radius: 14px;
+      padding: 44px;
+      text-align: center;
+    }
+    @media (max-width: 560px) { .guarantee { padding: 28px 20px; } }
+    .guarantee-icon { font-size: 44px; margin-bottom: 18px; }
+    .guarantee h3 { margin-bottom: 16px; }
+    .guarantee h3 span { color: var(--green); }
+    .guarantee-text {
+      font-size: 16px;
+      color: var(--muted2);
+      line-height: 1.8;
+      font-style: italic;
+      background: var(--green-dim);
+      border: 1px solid var(--green-border);
+      border-radius: 8px;
+      padding: 20px 28px;
+      max-width: 560px;
+      margin: 0 auto 24px;
+    }
+    .guarantee-text strong { color: #fff; font-style: normal; }
+    .anti-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .anti-pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--orange-dim);
+      border: 1px solid var(--orange-border);
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    /* ─── SCARCITY ─── */
+    .scarcity {
+      background: var(--surface2);
+      border: 1px solid var(--orange-border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-top: 32px;
+    }
+    .scarcity-text h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .scarcity-text p { font-size: 13px; color: var(--muted2); }
+    .vagas { display: flex; gap: 8px; }
+    .vaga {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px; font-weight: 700;
+    }
+    .vaga.taken { background: var(--border); color: var(--muted); text-decoration: line-through; }
+    .vaga.open  { background: var(--green-dim); border: 1px solid var(--green); color: var(--green); }
+    .vaga.hot   { background: var(--green); color: #0a0a0a; }
+
+    /* ─── FINAL CTA ─── */
+    .final-cta {
+      padding: 110px 28px;
+      text-align: center;
+    }
+    .final-cta h2 { margin-bottom: 18px; }
+    .final-cta .lede { margin: 0 auto 42px; }
+    .cta-keyword-note {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 380px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.7;
+    }
+    .cta-keyword-note strong { color: var(--green); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  Axioma Agency · <span>Máx. 6 clientes por mês · Vagas limitadas</span>
+</div>
+
+<!-- ══════════════════════════════
+     HERO
+══════════════════════════════ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-qualifier">Para nutricionistas · psicólogos · terapeutas · prestadores de serviço</div>
+    <h1>Seu perfil.<br><span class="accent">Sua agenda.<span><br>Em 15 dias.</h1>
+    <br>
+    <p class="lede" style="margin:0 auto 48px;text-align:center;">
+      Entregamos o perfil pronto para atrair clientes.<br>
+      <strong>Você só publica e impulsiona.</strong>
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><div class="n">9</div><div class="l">Posts escritos<br>para o seu nicho</div></div>
+      <div class="stat"><div class="n">48h</div><div class="l">Bio nova<br>já entregue</div></div>
+      <div class="stat"><div class="n">15 dias</div><div class="l">Perfil novo<br>e funcionando</div></div>
+      <div class="stat"><div class="n">R$1.200</div><div class="l">Em 2x<br>sem contrato mensal</div></div>
+    </div>
+    <a href="https://wa.me/message/ZE3XFLTVFCTFP1" class="btn btn--lg">Eu Quero →</a>
+    <span class="btn-note">R$600 para começar · R$600 na entrega</span>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════
+     PROBLEMA
+══════════════════════════════ -->
+<section class="section">
+  <div class="wrap">
+    <div class="why-badge">Por que importa</div>
+    <h2>Você atende bem.<br>Mas o Instagram<br><span class="orange">não vende por você.</span></h2>
+    <br>
+    <p class="lede">
+      Pessoas visitam seu perfil todo dia.<br>
+      <strong>Nenhuma manda mensagem.</strong>
+    </p>
+    <div class="problem-row">
+      <div class="problem-card">
+        <div class="p-icon">📉</div>
+        <div class="p-title">Visitas sem conversa</div>
+        <div class="p-desc">Chegam, lêem, saem. Sem perguntar preço.</div>
+      </div>
+      <div class="problem-card">
+        <div class="p-icon">⏳</div>
+        <div class="p-title">Faturamento na mão de terceiros</div>
+        <div class="p-desc">Para a indicação, para o dinheiro.</div>
+      </div>
+      <div class="problem-card">
+        <div class="p-icon">💸</div>
+        <div class="p-title">Tráfego que não retorna</div>
+        <div class="p-desc">Amplifica o problema quando o perfil não converte.</div>
+      </div>
+    </div>
+    <br>
+    <p class="lede" style="font-size:17px;">
+      O problema não é o algoritmo.<br>
+      <strong>É falta de estrutura.</strong>
+    </p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════
+     SOLUÇÃO
+══════════════════════════════ -->
+<section class="section">
+  <div class="wrap">
+    <div class="eyebrow">O que muda</div>
+    <h2>Perfil estruturado.<br><span class="accent">Clientes chegando.</span></h2>
+    <br>
+    <div class="change-grid">
+      <div class="change-card">
+        <div class="change-check">✓</div>
+        <div class="change-text">
+          Clientes certos chegam no Direct
+          <small>Já entendem o que você faz e têm perfil para fechar</small>
+        </div>
+      </div>
+      <div class="change-card">
+        <div class="change-check">✓</div>
+        <div class="change-text">
+          Faturamento previsível
+          <small>Você controla quantos contatos chegam por semana</small>
+        </div>
+      </div>
+      <div class="change-card">
+        <div class="change-check">✓</div>
+        <div class="change-text">
+          Sem agência, sem mensalidade
+          <small>Você aprende uma vez e opera para sempre sozinho</small>
+        </div>
+      </div>
+      <div class="change-card">
+        <div class="change-check">✓</div>
+        <div class="change-text">
+          Sem postar todo dia
+          <small>9 posts estratégicos trabalham por você continuamente</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════
+     COMO FUNCIONA
+══════════════════════════════ -->
+<section class="section">
+  <div class="wrap">
+    <div class="eyebrow">Como funciona</div>
+    <h2>5 passos.<br><span class="accent">15 dias.</span><br>Perfil pronto.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">01</div>
+        <div class="step-content">
+          <h4>Briefing e diagnóstico do seu perfil</h4>
+          <p>Formulário rápido de 5 minutos. A gente analisa o que está afastando clientes e o que precisa mudar.</p>
+          <span class="step-badge">Feito em 24h</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">02</div>
+        <div class="step-content">
+          <h4>BioCode: sua bio reescrita e entregue</h4>
+          <p>Comunicação clara de <strong>quem você atende</strong>, o que resolve e o resultado esperado. Entregue em 48h.</p>
+          <span class="step-badge">Entrega em 48h</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">03</div>
+        <div class="step-content">
+          <h4>Vitrine de Confiança: destaques estratégicos</h4>
+          <p>Estrutura dos seus destaques para que o visitante já chegue qualificado antes de te chamar.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">04</div>
+        <div class="step-content">
+          <h4>9 Posts prontos para publicar</h4>
+          <p>Escritos para o seu nicho, método e público. <strong>Você só posta.</strong></p>
+          <p style="margin-top:10px;padding:12px 16px;background:var(--orange-dim);border:1px solid var(--orange-border);border-radius:8px;font-size:13px;color:var(--text);">
+            <strong style="color:var(--orange);">Atenção:</strong> 3 dos posts são em vídeo. Você grava, a gente edita. <strong>Tudo explicado na conversa inicial.</strong>
+          </p>
+          <span class="step-badge">9 posts · 3 em vídeo · edição incluída</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">05</div>
+        <div class="step-content">
+          <h4>Configuração do Impulsionar: você opera sozinho</h4>
+          <p>Sessão ao vivo. Uma vez. <strong>Você fica independente para sempre.</strong></p>
+          <span class="step-badge">Sessão 1:1 ao vivo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════
+     PROVA SOCIAL — AMANDA
+══════════════════════════════ -->
+<section class="section">
+  <div class="wrap">
+    <div class="eyebrow">Resultado real</div>
+    <div class="testi">
+      <div class="testi-number">8</div>
+      <div class="testi-label">contratos fechados no primeiro mês</div>
+      <div class="testi-quote">
+        "Pessoas chegavam no meu perfil prontas para contratar. Já tinham lido meu conteúdo, já entendiam minha abordagem. Só queriam confirmar valores."
+      </div>
+      <div class="testi-who">
+        <span class="name">Amanda</span>
+        <span style="color:var(--muted);">·</span>
+        <span style="font-size:13px;color:var(--muted2);">Consultora de Saúde</span>
+        <span style="color:var(--muted);">·</span>
+        <a href="https://www.instagram.com/amanda.consultorasaude/" target="_blank" rel="noopener">@amanda.consultorasaude ↗</a>
+      </div>
+      <div class="ba-mini">
+        <div class="ba-pill b">
+          <span class="pl">Antes</span>
+          Dependia 100% de indicação · 0 contratos pelo Instagram
+        </div>
+        <div class="ba-pill a">
+          <span class="pl">Depois · 1º mês</span>
+          8 contratos novos · clientes chegando qualificados
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════
+     INVESTIMENTO
+══════════════════════════════ -->
+<section class="section" id="eu-quero">
+  <div class="wrap">
+    <div class="eyebrow">Investimento</div>
+    <h2>Uma venda cobre<br><span class="accent">tudo.</span></h2>
+    <br>
+    <p class="lede">
+      Ticket médio de R$1.500 a R$3.000 por paciente.<br>
+      <strong>Um cliente fechado já paga o investimento inteiro.</strong>
+    </p>
+    <div class="price-block">
+      <div class="price-left">
+        <div>
+          <div class="price-anchor-note">Valor do que você recebe</div>
+          <div class="price-anchor">R$3.450</div>
+        </div>
+        <div>
+          <div class="price-main">R$1.200</div>
+          <div class="price-note">Valor único · parcelável</div>
+        </div>
+        <div class="price-split">
+          <div class="split-box"><div class="sl">Entrada</div><div class="sv">R$600</div></div>
+          <div class="split-box"><div class="sl">Na entrega</div><div class="sv">R$600</div></div>
+        </div>
+        <div class="deadline">📅 Entrega em até 15 dias</div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;">
+          + Stories que Vendem <strong style="color:var(--orange);">+R$150</strong> (opcional)<br>
+          + Identidade Visual · logo + paleta <strong style="color:var(--purple);">+R$250</strong> (opcional)
+        </p>
+      </div>
+      <div class="price-right">
+        <div class="eyebrow">Tudo incluído</div>
+        <ul class="include-list">
+          <li class="include-item"><div class="inc-check">✓</div><div>9 Posts Feed9 escritos e entregues<small>Personalizados para o seu nicho e método</small></div></li>
+          <li class="include-item"><div class="inc-check">✓</div><div>BioCode · Bio reescrita em 48h<small>Aplica imediatamente após receber</small></div></li>
+          <li class="include-item"><div class="inc-check">✓</div><div>Vitrine de Confiança · destaques estratégicos<small>Para reter e qualificar visitantes</small></div></li>
+          <li class="include-item"><div class="inc-check">✓</div><div>Configuração do Impulsionar · sessão ao vivo<small>Você aprende e fica independente</small></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- UPGRADES -->
+    <div class="upgrades">
+      <div class="upgrade-card">
+        <div class="upgrade-icon">🎬</div>
+        <div class="upgrade-body">
+          <h4>Stories que Vendem</h4>
+          <p>Scripts de caixinha, enquetes e sequência de aquecimento prontos para gerar conversa todo dia.</p>
+        </div>
+        <div class="upgrade-price-tag orange">+R$150</div>
+      </div>
+      <div class="upgrade-card">
+        <div class="upgrade-icon">🎨</div>
+        <div class="upgrade-body">
+          <h4>Identidade Visual</h4>
+          <p>Logo simples, paleta de cores e guia de aplicação. Visual profissional para usar no perfil e nos posts.</p>
+        </div>
+        <div class="upgrade-price-tag purple">+R$250</div>
+      </div>
+    </div>
+
+    <!-- GUARANTEE -->
+    <br>
+    <div class="guarantee">
+      <div class="guarantee-icon">🛡️</div>
+      <h3>A <span>Promessa</span> Feed9</h3>
+      <div class="guarantee-text">
+        "Publicou os 9 posts, aplicou a bio e impulsionou por 30 dias com R$20/dia sem receber <strong>nenhum contato qualificado?</strong>
+        A gente <strong>reescreve tudo do zero, sem cobrar nada.</strong> Sem burocracia. Sem questionamento."
+      </div>
+      <div class="anti-pills">
+        <span class="anti-pill">Não se aplica se não publicar os posts</span>
+        <span class="anti-pill">Nem se não aplicar a bio entregue</span>
+        <span class="anti-pill">Nem se não impulsionar por 30 dias</span>
+      </div>
+    </div>
+
+    <!-- SCARCITY -->
+    <div class="scarcity">
+      <div class="scarcity-text">
+        <h4>Cada Feed9 é escrito à mão.</h4>
+        <p>Máximo de <strong style="color:#fff;">6 clientes por mês.</strong> Quando fecha, fecha.</p>
+      </div>
+      <div>
+        <div style="font-size:10px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Vagas este mês</div>
+        <div class="vagas">
+          <div class="vaga taken">1</div>
+          <div class="vaga taken">2</div>
+          <div class="vaga taken">3</div>
+          <div class="vaga open">4</div>
+          <div class="vaga hot">5</div>
+          <div class="vaga open">6</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     FINAL CTA
+══════════════════════════════ -->
+<div class="final-cta">
+  <div class="wrap">
+    <h2>Pronto para ter<br>clientes chegando<br><span class="accent">sem esforço?</span></h2>
+    <br>
+    <p class="lede" style="margin:0 auto 42px;text-align:center;">
+      Responda o briefing no Direct.<br>
+      <strong>Bio nova em 48h. Perfil completo em 15 dias.</strong>
+    </p>
+    <a href="https://wa.me/message/ZE3XFLTVFCTFP1" class="btn btn--lg">Eu Quero →</a>
+    <span class="btn-note">R$600 para começar · sem contrato mensal · vagas limitadas</span>
+    <div class="cta-keyword-note">
+      Ao chegar no WhatsApp, escreva <strong>FEED9</strong><br>
+      para começarmos e garantir sua vaga.
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 Axioma Agency · Feed9 · Todos os direitos reservados</p>
+</footer>
+
+</body>
+</html>

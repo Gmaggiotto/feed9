@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed9 · Briefing do Cliente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #080808;
+      --s1:      #111111;
+      --s2:      #161616;
+      --border:  #1e1e1e;
+      --border2: #2a2a2a;
+      --green:   #C8F53A;
+      --green-d: rgba(200,245,58,0.08);
+      --green-b: rgba(200,245,58,0.22);
+      --orange:  #FF5C3A;
+      --orange-d:rgba(255,92,58,0.08);
+      --orange-b:rgba(255,92,58,0.22);
+      --text:    #F0EDE8;
+      --muted:   #666;
+      --muted2:  #999;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* PROGRESS */
+    .progress-track {
+      position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+      background: var(--border); z-index: 100;
+    }
+    .progress-fill {
+      height: 100%; background: var(--green);
+      transition: width .4s ease;
+    }
+
+    /* HEADER */
+    .form-header {
+      position: fixed; top: 3px; left: 0; right: 0;
+      background: rgba(8,8,8,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 99;
+    }
+    .form-brand {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px; font-weight: 800;
+      color: #fff;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .form-brand span {
+      background: var(--green); color: #0a0a0a;
+      padding: 2px 8px; border-radius: 4px;
+      font-size: 12px;
+    }
+    .step-counter {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted2);
+    }
+
+    /* MAIN CONTAINER */
+    .main {
+      max-width: 640px; margin: 0 auto;
+      padding: 96px 24px 80px;
+    }
+
+    /* STEPS */
+    .step { display: none; }
+    .step.active {
+      display: block;
+      animation: fadeIn .35s ease both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* STEP HEADER */
+    .step-eyebrow {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--green); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .step-eyebrow::before {
+      content: ''; width: 14px; height: 1px; background: var(--green);
+    }
+    .step-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 800; color: #fff;
+      line-height: 1.1; letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    .step-desc {
+      font-size: 14px; color: var(--muted2);
+      line-height: 1.65; margin-bottom: 36px;
+      max-width: 520px;
+    }
+
+    /* FIELD */
+    .field { margin-bottom: 28px; }
+    .field-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px; font-weight: 700;
+      color: var(--text); margin-bottom: 8px;
+      display: block;
+    }
+    .field-label .req { color: var(--orange); margin-left: 3px; }
+    .field-hint {
+      font-size: 12px; color: var(--muted);
+      margin-bottom: 10px; line-height: 1.55;
+    }
+    .text-input, .text-select {
+      width: 100%;
+      background: var(--s1);
+      border: 1.5px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      transition: border-color .2s;
+    }
+    .text-input:focus, .text-select:focus {
+      outline: none; border-color: var(--green);
+    }
+    textarea.text-input {
+      resize: none; min-height: 90px; overflow: hidden;
+    }
+    .text-select { cursor: pointer; appearance: none; }
+    .field-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    @media (max-width: 500px) { .field-row { grid-template-columns: 1fr; } }
+
+    /* CHOICE CARDS (radio) */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .choice-grid.col3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 500px) {
+      .choice-grid, .choice-grid.col3 { grid-template-columns: 1fr; }
+    }
+    .choice-card { cursor: pointer; }
+    .choice-card input[type="radio"] { display: none; }
+    .choice-body {
+      padding: 16px;
+      border: 1.5px solid var(--border2);
+      border-radius: 10px;
+      background: var(--s1);
+      transition: border-color .2s, background .2s;
+      height: 100%;
+    }
+    .choice-card input:checked + .choice-body {
+      border-color: var(--green);
+      background: var(--green-d);
+    }
+    .choice-body:hover { border-color: #3a3a3a; }
+    .choice-emoji { font-size: 20px; margin-bottom: 8px; }
+    .choice-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px; font-weight: 700; color: #fff;
+      margin-bottom: 3px;
+    }
+    .choice-desc { font-size: 12px; color: var(--muted2); line-height: 1.45; }
+
+    /* PILL CHECKBOXES */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-item { cursor: pointer; }
+    .pill-item input[type="checkbox"] { display: none; }
+    .pill-body {
+      padding: 8px 16px;
+      border: 1.5px solid var(--border2);
+      border-radius: 20px;
+      font-size: 13px; font-weight: 500;
+      color: var(--muted2);
+      background: var(--s1);
+      transition: border-color .2s, color .2s, background .2s;
+      white-space: nowrap;
+    }
+    .pill-item input:checked + .pill-body {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-d);
+    }
+
+    /* UPSELL CARD */
+    .upsell-card {
+      background: var(--orange-d);
+      border: 1.5px solid var(--orange-b);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+    .upsell-badge {
+      display: inline-block;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--orange); background: rgba(255,92,58,0.12);
+      border: 1px solid var(--orange-b);
+      padding: 3px 10px; border-radius: 20px;
+      margin-bottom: 12px;
+    }
+    .upsell-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px; font-weight: 800; color: #fff;
+      margin-bottom: 6px;
+    }
+    .upsell-desc { font-size: 13px; color: var(--muted2); margin-bottom: 16px; line-height: 1.6; }
+
+    /* UPSELL choice cards (orange variant) */
+    .upsell-card .choice-card input:checked + .choice-body {
+      border-color: var(--orange);
+      background: var(--orange-d);
+    }
+
+    /* ERROR */
+    .error-msg {
+      display: none;
+      font-size: 12px; color: var(--orange);
+      margin-top: 8px; font-weight: 600;
+    }
+    .field.has-error .text-input,
+    .field.has-error textarea { border-color: var(--orange); }
+    .field.has-error .error-msg { display: block; }
+
+    /* NAVIGATION */
+    .nav-buttons {
+      display: flex; gap: 12px; align-items: center;
+      margin-top: 40px; padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--green); color: #0a0a0a;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px; font-weight: 800;
+      padding: 16px 36px; border-radius: 8px;
+      border: none; cursor: pointer;
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-primary:hover { opacity: .87; transform: translateY(-1px); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; color: var(--muted2);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      padding: 16px 20px; border-radius: 8px;
+      border: 1.5px solid var(--border2);
+      cursor: pointer; transition: border-color .2s, color .2s;
+    }
+    .btn-ghost:hover { border-color: #3a3a3a; color: var(--text); }
+
+    /* CONFIRMATION STEP */
+    .confirm-icon { font-size: 52px; margin-bottom: 20px; }
+    .confirm-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 28px; font-weight: 800; color: #fff;
+      margin-bottom: 12px;
+    }
+    .confirm-desc { font-size: 15px; color: var(--muted2); margin-bottom: 36px; max-width: 460px; }
+    .confirm-actions { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
+    .btn-wa {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: #25D366; color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px; font-weight: 800;
+      padding: 18px 32px; border-radius: 10px;
+      border: none; cursor: pointer;
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+    .btn-wa:hover { opacity: .88; }
+    .btn-copy {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--s2); color: var(--muted2);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      padding: 14px 24px; border-radius: 10px;
+      border: 1.5px solid var(--border2);
+      cursor: pointer; transition: border-color .2s;
+    }
+    .btn-copy:hover { border-color: #3a3a3a; color: var(--text); }
+    .copy-note {
+      font-size: 12px; color: var(--muted);
+      line-height: 1.65; margin-top: 16px;
+    }
+    .copy-note strong { color: var(--green); }
+  </style>
+</head>
+<body>
+
+<!-- PROGRESS -->
+<div class="progress-track">
+  <div class="progress-fill" id="progressFill" style="width:12.5%"></div>
+</div>
+
+<!-- HEADER -->
+<div class="form-header">
+  <div class="form-brand">Feed9 <span>Briefing</span></div>
+  <div class="step-counter" id="stepCounter">Etapa 1 de 7</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── STEP 1: DADOS ─────────────────── -->
+  <div class="step active" data-step="1">
+    <div class="step-eyebrow">Etapa 1</div>
+    <h2 class="step-title">Seus dados de contato e acesso</h2>
+    <p class="step-desc">Preencha com calma. Essas informações são a base de tudo que vamos criar juntos.</p>
+
+    <div class="field-row">
+      <div class="field" id="f-nome">
+        <label class="field-label">Nome completo <span class="req">*</span></label>
+        <input type="text" class="text-input" name="nome" placeholder="Seu nome completo">
+        <div class="error-msg">Campo obrigatório</div>
+      </div>
+      <div class="field" id="f-apelido">
+        <label class="field-label">Como prefere ser chamado(a)? <span class="req">*</span></label>
+        <input type="text" class="text-input" name="apelido" placeholder="Ex: Ana, Dr. Pedro...">
+        <div class="error-msg">Campo obrigatório</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field" id="f-whatsapp">
+        <label class="field-label">WhatsApp com DDD <span class="req">*</span></label>
+        <input type="tel" class="text-input" name="whatsapp" placeholder="(00) 00000-0000">
+        <div class="error-msg">Campo obrigatório</div>
+      </div>
+      <div class="field" id="f-email">
+        <label class="field-label">E-mail <span class="req">*</span></label>
+        <input type="email" class="text-input" name="email" placeholder="seu@email.com">
+        <div class="error-msg">Campo obrigatório</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field" id="f-instagram">
+        <label class="field-label">@ do Instagram <span class="req">*</span></label>
+        <input type="text" class="text-input" name="instagram" placeholder="seuperfil (sem @)">
+        <div class="error-msg">Campo obrigatório</div>
+      </div>
+      <div class="field" id="f-profissao">
+        <label class="field-label">Profissão / especialidade <span class="req">*</span></label>
+        <input type="text" class="text-input" name="profissao" placeholder="Ex: Nutricionista esportiva">
+        <div class="error-msg">Campo obrigatório</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field" id="f-cidade">
+        <label class="field-label">Cidade <span class="req">*</span></label>
+        <input type="text" class="text-input" name="cidade" placeholder="Sua cidade">
+        <div class="error-msg">Campo obrigatório</div>
+      </div>
+      <div class="field">
+        <label class="field-label">Estado <span class="req">*</span></label>
+        <input type="text" class="text-input" name="estado" placeholder="SC, SP, PR...">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">URL do seu perfil no Instagram</label>
+      <p class="field-hint">Ex: instagram.com/seuperfil</p>
+      <input type="text" class="text-input" name="url_perfil" placeholder="instagram.com/seuperfil">
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-primary" onclick="goNext()">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: SEU TRABALHO ──────────── -->
+  <div class="step" data-step="2">
+    <div class="step-eyebrow">Etapa 2</div>
+    <h2 class="step-title">Sobre o que você faz</h2>
+    <p class="step-desc">Quanto mais específico, melhor. Esses detalhes vão direto para os posts.</p>
+
+    <div class="field" id="f-descricao">
+      <label class="field-label">Em 2 a 3 frases, como você descreveria seu trabalho para um amigo? <span class="req">*</span></label>
+      <p class="field-hint">Escreva de forma simples, como se estivesse conversando. Sem vocabulário técnico.</p>
+      <textarea class="text-input" name="descricao" placeholder="Eu ajudo mulheres de 30 a 50 anos que vivem de dieta em dieta sem resultado..."></textarea>
+      <div class="error-msg">Campo obrigatório</div>
+    </div>
+
+    <div class="field" id="f-cliente_ideal">
+      <label class="field-label">Pense na sua melhor cliente hoje. Quem é essa pessoa? <span class="req">*</span></label>
+      <p class="field-hint">Qual a idade? O que ela faz? Qual dor carrega? O que já tentou resolver sem sucesso antes de te encontrar?</p>
+      <textarea class="text-input" name="cliente_ideal" placeholder="Mulher de 35 anos, mãe, trabalha fora, sente que não tem tempo para cuidar de si mesma. Já tentou vários planos mas sempre abandona no 2º mês..."></textarea>
+      <div class="error-msg">Campo obrigatório</div>
+    </div>
+
+    <div class="field" id="f-resultado">
+      <label class="field-label">Qual resultado concreto seu cliente alcança trabalhando com você? <span class="req">*</span></label>
+      <p class="field-hint">Não é o serviço, é a transformação. O que muda na vida dela?</p>
+      <textarea class="text-input" name="resultado" placeholder="Perde os primeiros 5kg sem cortar grupos alimentares, volta a comer sem culpa..."></textarea>
+      <div class="error-msg">Campo obrigatório</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Em quanto tempo o cliente costuma ver resultado?</label>
+      <input type="text" class="text-input" name="tempo_resultado" placeholder="Ex: Nas primeiras 2 semanas já notam diferença no sono e no humor">
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-ghost" onclick="goPrev()">← Voltar</button>
+      <button class="btn-primary" onclick="goNext()">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: DORES E DIFERENCIAIS ─── -->
+  <div class="step" data-step="3">
+    <div class="step-eyebrow">Etapa 3</div>
+    <h2 class="step-title">O que te faz diferente</h2>
+    <p class="step-desc">Essas respostas viram os melhores posts. Seja brutalmente honesto.</p>
+
+    <div class="field" id="f-dor">
+      <label class="field-label">Qual a maior dor do seu cliente ANTES de te contratar? <span class="req">*</span></label>
+      <p class="field-hint">O que o mantém acordado às 3h da manhã? Qual frustração carrega? Qual vergonha sente?</p>
+      <textarea class="text-input" name="dor" placeholder="Se sente uma fracassada porque tentou de tudo e nada funcionou de verdade..."></textarea>
+      <div class="error-msg">Campo obrigatório</div>
+    </div>
+
+    <div class="field" id="f-objecao">
+      <label class="field-label">Qual a principal razão que faz a pessoa hesitar antes de te contratar? <span class="req">*</span></label>
+      <p class="field-hint">O que ela pensa ou sente que a impede de dar o passo? Medo, preço, vergonha, dúvida?</p>
+      <textarea class="text-input" name="objecao" placeholder="Ela acha que já tentou tantas coisas que provavelmente não vai funcionar dessa vez também..."></textarea>
+      <div class="error-msg">Campo obrigatório</div>
+    </div>
+
+    <div class="field" id="f-diferenciais">
+      <label class="field-label">Seus 3 maiores diferenciais em relação a outros profissionais da sua área <span class="req">*</span></label>
+      <p class="field-hint">O que você faz que eles não fazem? O que você vê que eles não enxergam?</p>
+      <textarea class="text-input" name="diferenciais" placeholder="1. Atendo no máximo 10 clientes simultâneos para dar atenção real&#10;2. Minha abordagem une nutrição com comportamento alimentar&#10;3. Protocolo baseado em praticidade para quem tem pouco tempo"></textarea>
+      <div class="error-msg">Campo obrigatório</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Você tem um caso de cliente que te orgulha? Um antes e depois marcante?</label>
+      <p class="field-hint">Opcional. Se tiver prints de depoimentos ou resultados, mande no WhatsApp depois. Aqui descreva o caso.</p>
+      <textarea class="text-input" name="case_cliente" placeholder="Cliente chegou pesando 98kg, com ansiedade e sem energia. Em 4 meses perdeu 14kg e parou com a medicação de ansiedade..."></textarea>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-ghost" onclick="goPrev()">← Voltar</button>
+      <button class="btn-primary" onclick="goNext()">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 4: TOM DE VOZ ────────────── -->
+  <div class="step" data-step="4">
+    <div class="step-eyebrow">Etapa 4</div>
+    <h2 class="step-title">Como você quer se comunicar</h2>
+    <p class="step-desc">Seu tom de voz é a alma dos posts. Sem isso, qualquer texto soa genérico.</p>
+
+    <div class="field" id="f-estilo_comm">
+      <label class="field-label">Como você se comunica com seus clientes? <span class="req">*</span></label>
+      <p class="field-hint">Escolha até 2 opções que mais representam você.</p>
+      <div class="choice-grid">
+        <label class="choice-card">
+          <input type="checkbox" name="estilo_comm" value="Direto ao ponto">
+          <div class="choice-body">
+            <div class="choice-emoji">💥</div>
+            <div class="choice-name">Direto ao ponto</div>
+            <div class="choice-desc">Fala a real, sem filtro, sem dó</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="checkbox" name="estilo_comm" value="Acolhedor">
+          <div class="choice-body">
+            <div class="choice-emoji">🤝</div>
+            <div class="choice-name">Acolhedor</div>
+            <div class="choice-desc">Empático, cria conexão e identificação</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="checkbox" name="estilo_comm" value="Educativo">
+          <div class="choice-body">
+            <div class="choice-emoji">📚</div>
+            <div class="choice-name">Educativo</div>
+            <div class="choice-desc">Explica muito, adora ensinar</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="checkbox" name="estilo_comm" value="Provocador">
+          <div class="choice-body">
+            <div class="choice-emoji">🔥</div>
+            <div class="choice-name">Provocador</div>
+            <div class="choice-desc">Desafia crenças, faz pensar</div>
+          </div>
+        </label>
+      </div>
+      <div class="error-msg">Escolha ao menos uma opção</div>
+    </div>
+
+    <div class="field" id="f-estilo_post">
+      <label class="field-label">Seus posts devem ser: <span class="req">*</span></label>
+      <div class="choice-grid col3">
+        <label class="choice-card">
+          <input type="radio" name="estilo_post" value="impactante">
+          <div class="choice-body">
+            <div class="choice-emoji">💣</div>
+            <div class="choice-name">Impactantes</div>
+            <div class="choice-desc">Na cara dura, provocam reação</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="estilo_post" value="acolhedor">
+          <div class="choice-body">
+            <div class="choice-emoji">🫂</div>
+            <div class="choice-name">Acolhedores</div>
+            <div class="choice-desc">O seguidor se vê no post</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="estilo_post" value="equilibrado">
+          <div class="choice-body">
+            <div class="choice-emoji">⚖️</div>
+            <div class="choice-name">Equilibrado</div>
+            <div class="choice-desc">Uma mistura dos dois</div>
+          </div>
+        </label>
+      </div>
+      <div class="error-msg">Escolha uma opção</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Tem algum @ no Instagram que admira ou que usaria como referência de comunicação?</label>
+      <input type="text" class="text-input" name="referencia_ig" placeholder="@exemplo1, @exemplo2">
+    </div>
+
+    <div class="field">
+      <label class="field-label">Tem algum tipo de conteúdo que você NÃO quer publicar de jeito nenhum?</label>
+      <textarea class="text-input" name="nao_publicar" placeholder="Ex: não quero posts políticos, não gosto de conteúdo de body-shaming, não quero memes..."></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Você tem alguma opinião forte ou posição provocadora sobre sua área?</label>
+      <p class="field-hint">Algo que vai contra o mainstream? Uma verdade inconveniente que você defende? Isso vira os melhores posts.</p>
+      <textarea class="text-input" name="opiniao_forte" placeholder="Ex: Não acredito em dieta restritiva de longo prazo. Acho que 90% dos nutricionistas erram ao..."></textarea>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-ghost" onclick="goPrev()">← Voltar</button>
+      <button class="btn-primary" onclick="goNext()">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 5: BIO E DESTAQUES ──────── -->
+  <div class="step" data-step="5">
+    <div class="step-eyebrow">Etapa 5</div>
+    <h2 class="step-title">Bio, destaques e Instagram</h2>
+    <p class="step-desc">Vamos estruturar o perfil para que o visitante já chegue qualificado antes de te chamar.</p>
+
+    <div class="field" id="f-tipo_perfil">
+      <label class="field-label">Seu perfil é: <span class="req">*</span></label>
+      <div class="choice-grid">
+        <label class="choice-card">
+          <input type="radio" name="tipo_perfil" value="pessoal">
+          <div class="choice-body">
+            <div class="choice-emoji">👤</div>
+            <div class="choice-name">Pessoal</div>
+            <div class="choice-desc">Conta pessoal usando para negócio</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="tipo_perfil" value="profissional">
+          <div class="choice-body">
+            <div class="choice-emoji">💼</div>
+            <div class="choice-name">Profissional/Comercial</div>
+            <div class="choice-desc">Conta já configurada como negócio</div>
+          </div>
+        </label>
+      </div>
+      <div class="error-msg">Escolha uma opção</div>
+    </div>
+
+    <div class="field" id="f-cta_perfil">
+      <label class="field-label">Quando alguém entra no seu perfil, qual é a ação mais importante que você quer que ela tome? <span class="req">*</span></label>
+      <p class="field-hint">Ex: Mandar mensagem no WhatsApp, clicar no link da bio, salvar o post, te seguir.</p>
+      <input type="text" class="text-input" name="cta_perfil" placeholder="Quero que ela mande mensagem no WhatsApp perguntando sobre consulta">
+      <div class="error-msg">Campo obrigatório</div>
+    </div>
+
+    <div class="field" id="f-modalidade">
+      <label class="field-label">Como você atende? <span class="req">*</span></label>
+      <div class="choice-grid col3">
+        <label class="choice-card">
+          <input type="radio" name="modalidade" value="presencial">
+          <div class="choice-body">
+            <div class="choice-emoji">🏢</div>
+            <div class="choice-name">Presencial</div>
+            <div class="choice-desc">Somente presencial</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="modalidade" value="online">
+          <div class="choice-body">
+            <div class="choice-emoji">💻</div>
+            <div class="choice-name">Online</div>
+            <div class="choice-desc">Somente online</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="modalidade" value="ambos">
+          <div class="choice-body">
+            <div class="choice-emoji">🌐</div>
+            <div class="choice-name">Ambos</div>
+            <div class="choice-desc">Presencial e online</div>
+          </div>
+        </label>
+      </div>
+      <div class="error-msg">Escolha uma opção</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Quais destaques você já tem ou quer criar?</label>
+      <p class="field-hint">Liste os nomes, um por linha. Ex: Sobre mim · Resultados · Dúvidas · Como funciona · Depoimentos</p>
+      <textarea class="text-input" name="destaques" placeholder="Sobre mim&#10;Resultados&#10;Dúvidas frequentes&#10;Como funciona&#10;Depoimentos"></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Você tem link na bio? Se sim, qual?</label>
+      <input type="text" class="text-input" name="link_bio" placeholder="Ex: linktr.ee/seuperfil, seu site...">
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-ghost" onclick="goPrev()">← Voltar</button>
+      <button class="btn-primary" onclick="goNext()">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 6: IMPULSIONAR ───────────── -->
+  <div class="step" data-step="6">
+    <div class="step-eyebrow">Etapa 6</div>
+    <h2 class="step-title">Configuração do Impulsionar</h2>
+    <p class="step-desc">Você vai receber uma sessão ao vivo para aprender a operar sozinho. Preciso entender o ponto de partida.</p>
+
+    <div class="field" id="f-exp_impulsionar">
+      <label class="field-label">Você já usou o botão Impulsionar? <span class="req">*</span></label>
+      <div class="choice-grid">
+        <label class="choice-card">
+          <input type="radio" name="exp_impulsionar" value="nunca">
+          <div class="choice-body">
+            <div class="choice-emoji">🆕</div>
+            <div class="choice-name">Nunca usei</div>
+            <div class="choice-desc">Vou começar do zero</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="exp_impulsionar" value="funcionou">
+          <div class="choice-body">
+            <div class="choice-emoji">✅</div>
+            <div class="choice-name">Já usei e funcionou</div>
+            <div class="choice-desc">Tive resultados positivos</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="exp_impulsionar" value="sem_resultado">
+          <div class="choice-body">
+            <div class="choice-emoji">😕</div>
+            <div class="choice-name">Usei sem resultado</div>
+            <div class="choice-desc">Gastei mas não veio retorno</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="exp_impulsionar" value="uso_regular">
+          <div class="choice-body">
+            <div class="choice-emoji">🔄</div>
+            <div class="choice-name">Uso regularmente</div>
+            <div class="choice-desc">Já tenho rotina de anúncios</div>
+          </div>
+        </label>
+      </div>
+      <div class="error-msg">Escolha uma opção</div>
+    </div>
+
+    <div class="field" id="f-orcamento">
+      <label class="field-label">Qual seu orçamento mensal para o Impulsionar? <span class="req">*</span></label>
+      <p class="field-hint">Sugestão mínima: R$600/mês (R$20/dia). O que você puder investir:</p>
+      <div class="choice-grid">
+        <label class="choice-card">
+          <input type="radio" name="orcamento" value="600">
+          <div class="choice-body">
+            <div class="choice-name">R$600/mês</div>
+            <div class="choice-desc">R$20/dia · mínimo recomendado</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="orcamento" value="900">
+          <div class="choice-body">
+            <div class="choice-name">R$900/mês</div>
+            <div class="choice-desc">R$30/dia · bom alcance</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="orcamento" value="1500">
+          <div class="choice-body">
+            <div class="choice-name">R$1.500/mês</div>
+            <div class="choice-desc">R$50/dia · acelerado</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="orcamento" value="outro">
+          <div class="choice-body">
+            <div class="choice-name">Outro valor</div>
+            <div class="choice-desc">Vou definir na conversa</div>
+          </div>
+        </label>
+      </div>
+      <div class="error-msg">Escolha uma opção</div>
+    </div>
+
+
+    <div class="nav-buttons">
+      <button class="btn-ghost" onclick="goPrev()">← Voltar</button>
+      <button class="btn-primary" onclick="goNext()">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 7: EXTRAS + ENSAIO ──────── -->
+  <div class="step" data-step="7">
+    <div class="step-eyebrow">Etapa 7 · Última</div>
+    <h2 class="step-title">Finalizando</h2>
+    <p class="step-desc">Mais duas perguntas e terminamos.</p>
+
+    <div class="field">
+      <label class="field-label">Você já tem identidade visual? (logo, paleta de cores)</label>
+      <div class="choice-grid col3">
+        <label class="choice-card">
+          <input type="radio" name="identidade" value="sim">
+          <div class="choice-body">
+            <div class="choice-emoji">✅</div>
+            <div class="choice-name">Tenho</div>
+            <div class="choice-desc">Logo e cores definidos</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="identidade" value="nao">
+          <div class="choice-body">
+            <div class="choice-emoji">❌</div>
+            <div class="choice-name">Não tenho</div>
+            <div class="choice-desc">Ainda não criei</div>
+          </div>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="identidade" value="renovar">
+          <div class="choice-body">
+            <div class="choice-emoji">🔄</div>
+            <div class="choice-name">Quero renovar</div>
+            <div class="choice-desc">Tenho mas não gosto</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Você tem alguma história pessoal ou profissional marcante que poderia virar post?</label>
+      <p class="field-hint">Opcional, mas histórias reais são os posts mais poderosos. Um momento de virada, uma decisão difícil, uma aprendizagem.</p>
+      <textarea class="text-input" name="historia" placeholder="Um dia um cliente chegou com laudo de depressão e..."></textarea>
+    </div>
+
+    <!-- UPSELL: ENSAIO IA -->
+    <div class="upsell-card">
+      <div class="upsell-badge">NOVO · Add-on opcional</div>
+      <div class="upsell-title">Ensaio Fotográfico com Inteligência Artificial</div>
+      <div class="upsell-desc">
+        Criamos 10 fotos digitais exclusivas com a sua aparência para usar no feed, stories e demais redes sociais.
+        Parece foto de estúdio. Geradas por IA a partir das suas selfies. Tudo digital, entrega em até 7 dias.
+        <br><br><strong style="color:#fff;">+ R$150 · 10 fotos digitais</strong>
+      </div>
+      <div class="field" id="f-ensaio">
+        <label class="field-label">Você tem interesse? <span class="req">*</span></label>
+        <div class="choice-grid col3">
+          <label class="choice-card">
+            <input type="radio" name="ensaio" value="sim">
+            <div class="choice-body">
+              <div class="choice-emoji">✨</div>
+              <div class="choice-name">Sim, quero!</div>
+              <div class="choice-desc">Já inclui no pacote</div>
+            </div>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="ensaio" value="saber_mais">
+            <div class="choice-body">
+              <div class="choice-emoji">💬</div>
+              <div class="choice-name">Quero saber mais</div>
+              <div class="choice-desc">Me explica melhor</div>
+            </div>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="ensaio" value="nao">
+            <div class="choice-body">
+              <div class="choice-emoji">⏳</div>
+              <div class="choice-name">Não por agora</div>
+              <div class="choice-desc">Talvez numa próxima</div>
+            </div>
+          </label>
+        </div>
+        <div class="error-msg">Escolha uma opção</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Alguma informação adicional que queira compartilhar?</label>
+      <textarea class="text-input" name="obs" placeholder="Dúvidas, pedidos especiais, algo que esqueci de mencionar..."></textarea>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-ghost" onclick="goPrev()">← Voltar</button>
+      <button class="btn-primary" onclick="goNext()">Revisar e enviar →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 8: CONFIRMAÇÃO ───────────── -->
+  <div class="step" data-step="8">
+    <div class="confirm-icon">🎉</div>
+    <div class="confirm-title">Briefing concluído!</div>
+    <p class="confirm-desc">
+      Clique no botão abaixo para enviar suas respostas pelo WhatsApp.
+      Respondemos em até 24 horas úteis para alinhar os próximos passos.
+    </p>
+    <div class="confirm-actions">
+      <button class="btn-wa" id="btnWA" onclick="sendWhatsApp()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Enviar pelo WhatsApp
+      </button>
+      <button class="btn-copy" onclick="copyAnswers()">
+        📋 Copiar respostas
+      </button>
+    </div>
+    <p class="copy-note">
+      Se o WhatsApp não abrir, use o botão <strong>Copiar respostas</strong>
+      e cole direto na conversa com a Axioma.
+    </p>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  let currentStep = 1;
+  const TOTAL_STEPS = 7; // step 8 is confirmation
+
+  function updateUI() {
+    const pct = (currentStep / (TOTAL_STEPS + 1)) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    const label = currentStep <= TOTAL_STEPS
+      ? `Etapa ${currentStep} de ${TOTAL_STEPS}`
+      : 'Concluído';
+    document.getElementById('stepCounter').textContent = label;
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    const target = document.querySelector(`.step[data-step="${n}"]`);
+    if (target) {
+      target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    currentStep = n;
+    updateUI();
+  }
+
+  function validate() {
+    let ok = true;
+    const step = document.querySelector(`.step[data-step="${currentStep}"]`);
+
+    // Text inputs / textareas
+    step.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], textarea').forEach(el => {
+      const field = el.closest('.field[id]');
+      if (!field) return;
+      if (!el.value.trim()) {
+        field.classList.add('has-error');
+        ok = false;
+      } else {
+        field.classList.remove('has-error');
+      }
+    });
+
+    // Radio / checkbox groups
+    step.querySelectorAll('.choice-grid').forEach(grid => {
+      const field = grid.closest('.field[id]');
+      if (!field) return;
+      const firstInput = grid.querySelector('input[type="radio"], input[type="checkbox"]');
+      if (!firstInput) return;
+      const name = firstInput.name;
+      const checked = step.querySelector(`input[name="${name}"]:checked`);
+      if (!checked) {
+        field.classList.add('has-error');
+        ok = false;
+      } else {
+        field.classList.remove('has-error');
+      }
+    });
+
+    return ok;
+  }
+
+  function goNext() {
+    if (!validate()) return;
+    if (currentStep < TOTAL_STEPS) {
+      showStep(currentStep + 1);
+    } else {
+      showStep(8); // confirmation
+    }
+  }
+
+  function goPrev() {
+    if (currentStep > 1) showStep(currentStep - 1);
+  }
+
+  function getVal(name) {
+    const el = document.querySelector(`[name="${name}"]`);
+    if (!el) return '—';
+    if (el.type === 'radio') {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.closest('.choice-card').querySelector('.choice-name').textContent : '—';
+    }
+    if (el.type === 'checkbox') {
+      const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
+      if (!checked.length) return '—';
+      return Array.from(checked).map(c => c.value).join(' · ');
+    }
+    return el.value.trim() || '—';
+  }
+
+  function compileAnswers() {
+    const nome = getVal('nome');
+    let text = `🎯 BRIEFING FEED9\n`;
+    text += `━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+    text += `📋 DADOS DE CONTATO\n`;
+    text += `Nome: ${getVal('nome')}\n`;
+    text += `Apelido: ${getVal('apelido')}\n`;
+    text += `WhatsApp: ${getVal('whatsapp')}\n`;
+    text += `E-mail: ${getVal('email')}\n`;
+    text += `Instagram: @${getVal('instagram')}\n`;
+    text += `URL do perfil: ${getVal('url_perfil')}\n`;
+    text += `Profissão: ${getVal('profissao')}\n`;
+    text += `Cidade/Estado: ${getVal('cidade')} · ${getVal('estado')}\n\n`;
+
+    text += `💼 SEU TRABALHO\n`;
+    text += `O que faz: ${getVal('descricao')}\n`;
+    text += `Cliente ideal: ${getVal('cliente_ideal')}\n`;
+    text += `Resultado entregue: ${getVal('resultado')}\n`;
+    text += `Tempo para resultado: ${getVal('tempo_resultado')}\n\n`;
+
+    text += `⚡ DIFERENCIAIS\n`;
+    text += `Dor do cliente: ${getVal('dor')}\n`;
+    text += `Principal objeção: ${getVal('objecao')}\n`;
+    text += `Diferenciais: ${getVal('diferenciais')}\n`;
+    text += `Caso de sucesso: ${getVal('case_cliente')}\n\n`;
+
+    text += `🎤 TOM DE VOZ\n`;
+    text += `Estilo de comunicação: ${getVal('estilo_comm')}\n`;
+    text += `Posts devem ser: ${getVal('estilo_post')}\n`;
+    text += `Referências: ${getVal('referencia_ig')}\n`;
+    text += `Não publicar: ${getVal('nao_publicar')}\n`;
+    text += `Opinião forte: ${getVal('opiniao_forte')}\n\n`;
+
+    text += `📱 BIO E INSTAGRAM\n`;
+    text += `Tipo de perfil: ${getVal('tipo_perfil')}\n`;
+    text += `CTA do perfil: ${getVal('cta_perfil')}\n`;
+    text += `Modalidade: ${getVal('modalidade')}\n`;
+    text += `Destaques: ${getVal('destaques')}\n`;
+    text += `Link na bio: ${getVal('link_bio')}\n\n`;
+
+    text += `📣 IMPULSIONAR\n`;
+    text += `Experiência: ${getVal('exp_impulsionar')}\n`;
+    text += `Orçamento: ${getVal('orcamento')}\n`;
+
+
+
+    text += `✨ EXTRAS\n`;
+    text += `Identidade visual: ${getVal('identidade')}\n`;
+    text += `História marcante: ${getVal('historia')}\n`;
+    text += `Ensaio com IA: ${getVal('ensaio')}\n`;
+    text += `Observações: ${getVal('obs')}\n`;
+
+    return text;
+  }
+
+  function sendWhatsApp() {
+    const text = compileAnswers();
+    navigator.clipboard.writeText(text).then(() => {
+      window.open('https://wa.me/message/ZE3XFLTVFCTFP1', '_blank');
+      const note = document.querySelector('.copy-note');
+      note.innerHTML = '✅ <strong style="color:var(--green)">Respostas copiadas!</strong> Cole no chat do WhatsApp que vai abrir agora.';
+    }).catch(() => {
+      window.open('https://wa.me/message/ZE3XFLTVFCTFP1', '_blank');
+    });
+  }
+
+  function copyAnswers() {
+    const text = compileAnswers();
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.btn-copy');
+      btn.textContent = '✅ Copiado!';
+      setTimeout(() => btn.textContent = '📋 Copiar respostas', 2500);
+    });
+  }
+
+  // Limit estilo_comm checkboxes to 2
+  document.querySelectorAll('input[name="estilo_comm"]').forEach(cb => {
+    cb.addEventListener('change', function () {
+      const checked = document.querySelectorAll('input[name="estilo_comm"]:checked');
+      if (checked.length > 2) this.checked = false;
+    });
+  });
+
+  // Auto-resize textareas
+  document.querySelectorAll('textarea').forEach(t => {
+    t.addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = this.scrollHeight + 'px';
+    });
+  });
+
+  // Keyboard: Enter on inputs goes to next (not on textareas)
+  document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"]').forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); goNext(); }
+    });
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
